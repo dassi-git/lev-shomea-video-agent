@@ -7,9 +7,9 @@ in a Hebrew web form, and gets a promo or summary video with titles, quotes, sub
 ## Demo
 
 A real event video made by the agent (raw footage in, finished video out).
-**[▶ Watch the video](docs/demo.mp4)** (60 seconds), or click the frames:
+**[▶ Watch the video](https://github.com/dassi-git/lev-shomea-video-agent/raw/main/docs/demo.mp4)** (60 seconds), or click the frames:
 
-[![Frames from a video made by the agent](docs/frames.jpg)](docs/demo.mp4)
+[![Frames from a video made by the agent](docs/frames.jpg)](https://github.com/dassi-git/lev-shomea-video-agent/raw/main/docs/demo.mp4)
 
 ## What it does
 
