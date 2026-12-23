@@ -4,6 +4,12 @@ An AI agent that turns raw event footage into a finished, branded highlight vide
 "Lev Shomea" organization: the user drops an event's videos and photos into a folder, picks a few options
 in a Hebrew web form, and gets a promo or summary video with titles, quotes, subtitles, music and logos.
 
+## Demo
+
+A real event video made by the agent (raw footage in, finished video out):
+
+![Frames from a video made by the agent](docs/frames.jpg)
+
 ## What it does
 
 - **Watches the footage.** Local signal analysis (motion, sharpness, audio) plus Claude vision to rate every
@@ -50,3 +56,11 @@ Each event goes in its own folder under `events\`.
 ## Tech
 
 Python, Claude API (Opus, vision, streaming), ElevenLabs (speech-to-text, music), FFmpeg, Pillow, NumPy.
+
+## Credits
+
+Music in the demo video: "Heartwarming" by Kevin MacLeod (incompetech.com),
+licensed under [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The event footage, the logos and the names shown belong to the Lev Shomea organization and are used
+with its permission.

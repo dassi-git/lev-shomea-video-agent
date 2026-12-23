@@ -17,3 +17,6 @@ __pycache__/
 # נתונים אישיים של המשתמש
 agent/rules.json
 agent/run_history.json
+
+# סרטון ההדגמה עולה ל-README דרך האתר, לא דרך גיט
+*.mp4
