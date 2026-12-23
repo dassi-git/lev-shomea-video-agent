@@ -1,0 +1,8 @@
+anthropic==2.25.0
+numpy==2.5.5
+pillow==13.0.0
+pymupdf==2.3
+python-bidi==0.6.12
+python-dotenv==1.2.4
+requests==2.34.2
+truststore==0.10.5

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>לב שומע - סוכן הווידאו</title>
+<style>
+  :root { --green:#054f43; --deep:#012a24; --gold:#c9a55c; --cream:#f7f1e3; --ink:#1d2a27; --muted:#6b7a76; --line:#e3dccb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; background:var(--cream); color:var(--ink); }
+  header { background:linear-gradient(135deg,var(--green),var(--deep)); color:#fff; padding:22px 32px; display:flex; align-items:center; gap:16px; }
+  header img { height:54px; background:#fff; border-radius:50%; padding:3px; }
+  header h1 { margin:0; font-size:24px; font-weight:600; }
+  header p { margin:2px 0 0; color:#e9dcbc; font-size:14px; }
+  main { max-width:900px; margin:24px auto 60px; padding:0 18px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:16px; }
+  h2 { margin:0 0 14px; font-size:18px; color:var(--green); display:flex; align-items:center; gap:8px; }
+  h2 .n { background:var(--gold); color:#fff; border-radius:50%; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; }
+  label { display:block; font-weight:600; margin:12px 0 5px; font-size:14px; }
+  .hint { color:var(--muted); font-size:13px; font-weight:400; }
+  input[type=text], input[type=date], input[type=number], select, textarea {
+    width:100%; padding:9px 11px; border:1px solid #cfc7b3; border-radius:8px; font:inherit; background:#fff; }
+  textarea { min-height:90px; resize:vertical; }
+#notes { min-height:220px; overflow:hidden; }
+  .row { display:flex; gap:14px; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:180px; }
+  button { font:inherit; border-radius:8px; border:1px solid var(--green); background:#fff; color:var(--green); padding:8px 14px; cursor:pointer; }
+  button:hover { background:#eef5f3; }
+  button.primary { background:var(--green); color:#fff; font-size:18px; padding:13px 30px; border:none; }
+  button.primary:hover { background:var(--deep); }
+  button:disabled { opacity:.5; cursor:default; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .choice { display:flex; gap:10px; flex-wrap:wrap; }
+  .choice label { font-weight:400; margin:0; border:1px solid #cfc7b3; border-radius:8px; padding:10px 14px; cursor:pointer; flex:1; min-width:180px; }
+  .choice label:has(input:checked) { border-color:var(--green); background:#eef5f3; }
+  .choice label.off { opacity:.45; cursor:default; }
+  .choice small { display:block; color:var(--muted); margin-top:3px; }
+  .logos { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+  .logo { border:1px solid #cfc7b3; border-radius:10px; padding:10px; cursor:pointer; text-align:center; font-size:13px; font-weight:400; margin:0; }
+  .logo:has(input:checked) { border-color:var(--green); background:#eef5f3; }
+  .logo img { width:100%; height:80px; object-fit:contain; display:block; margin:4px 0 6px;
+    background:repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50%/14px 14px; border-radius:6px; }
+  .info { background:#f4f8f7; border-radius:8px; padding:10px 12px; font-size:14px; margin-top:10px; }
+  .warn { color:#a3461b; }
+  .outputs a { color:var(--green); cursor:pointer; text-decoration:underline; margin-left:12px; }
+  #progress { display:none; }
+  #log { background:#10201d; color:#d9eee8; font-family:Consolas, monospace; font-size:13px; direction:rtl; text-align:right;
+    white-space:pre-wrap; padding:12px; border-radius:8px; max-height:320px; overflow:auto; margin-top:10px; }
+  .spinner { display:inline-block; width:16px; height:16px; border:3px solid #cfe3de; border-top-color:var(--green); border-radius:50%; animation:s 1s linear infinite; vertical-align:middle; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  .done { color:var(--green); font-weight:600; font-size:18px; }
+  .err { color:#b00020; font-weight:600; }
+  .actions { text-align:center; margin-top:8px; }
+  .quote { display:flex; gap:18px; border-top:1px solid var(--line); padding:16px 0; flex-wrap:wrap; }
+  .quote video { width:360px; max-width:100%; border-radius:8px; background:#000; }
+  .quote .fields { flex:1; min-width:280px; }
+  .badge { display:inline-block; border-radius:12px; padding:2px 10px; font-size:13px; color:#fff; }
+  .high { background:#2e7d5b; } .medium { background:#b9822b; } .low { background:#b3412b; }
+  .heard { font-size:13px; color:var(--muted); margin-top:6px; direction:ltr; text-align:left; }
+  .must { display:flex; gap:12px; align-items:center; border-top:1px solid var(--line); padding:10px 0; flex-wrap:wrap; }
+  .must img { width:120px; height:68px; object-fit:cover; border-radius:6px; background:#ddd; }
+  .must .nm { flex:1; min-width:160px; font-size:14px; word-break:break-all; }
+  .must input.tm { width:70px; text-align:center; direction:ltr; }
+  #pickerBg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:10; }
+  #picker { background:#fff; max-width:1000px; margin:3vh auto; border-radius:12px; padding:18px; max-height:94vh; overflow:auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin-top:12px; }
+  .grid div { cursor:pointer; border:2px solid transparent; border-radius:8px; padding:3px; font-size:11px; text-align:center; word-break:break-all; }
+  .grid div:hover { border-color:var(--green); }
+  .grid div.sel { border-color:var(--gold); opacity:.6; }
+  .grid img { width:100%; height:90px; object-fit:cover; border-radius:6px; background:#eee; display:block; }
+  #pkVideo { width:100%; max-height:60vh; background:#000; border-radius:8px; margin-top:12px; }
+  button.mini { font-size:12px; padding:2px 8px; margin-inline-start:4px; }
+  #revBg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:10; }
+  #revBox { background:#fff; max-width:900px; margin:3vh auto; border-radius:12px; padding:18px 22px; max-height:94vh; overflow:auto; }
+  #revBox h3 { color:var(--green); margin:18px 0 6px; font-size:16px; border-top:1px solid var(--line); padding-top:12px; }
+  .rq { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0; font-size:14px; }
+  .rq .covers { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  .rq .covers label { font-weight:400; margin:0; font-size:12px; text-align:center; }
+  .rq .covers img { width:110px; height:62px; object-fit:cover; border-radius:5px; display:block; }
+  .und { background:#fff8e6; border:1px solid var(--gold); border-radius:8px; padding:10px 12px; margin-top:10px; font-size:14px; }
+  .rule { display:flex; gap:8px; align-items:center; border-top:1px solid var(--line); padding:6px 0; }
+  .rule span { flex:1; }
+</style>
+</head>
+<body>
+<header>
+  <img id="hdrLogo" alt="">
+  <div><h1>סוכן הווידאו של לב שומע</h1><p>מחומר גלם של אירוע - לסרטון מקצועי מוכן להפצה</p></div>
+</header>
+<main>
+
+<section>
+  <h2><span class="n">1</span> בחירת אירוע</h2>
+  <div class="row">
+    <div>
+      <label>אירוע קיים</label>
+      <select id="event"></select>
+    </div>
+    <div>
+      <label>או אירוע חדש <span class="hint">(נפתחת תיקייה - מעתיקים אליה את הסרטונים)</span></label>
+      <div style="display:flex;gap:8px"><input type="date" id="newDate"><button onclick="newEvent()">צור</button></div>
+    </div>
+  </div>
+  <div class="info" id="evInfo"></div>
+  <div class="btns">
+    <button onclick="openFolder('raw')">📂 תיקיית הסרטונים</button>
+    <button onclick="openFolder('photos')">🖼 תיקיית התמונות</button>
+    <button onclick="openFolder('music')">🎵 תיקיית המוזיקה</button>
+    <button onclick="openFolder('output')">🎬 סרטונים שנוצרו</button>
+    <button onclick="load()">↻ רענון</button>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span> פרטי הסרטון</h2>
+  <label>כותרת הפתיחה <span class="hint">(בשפת הכיתוביות; מופיעה על המסך בפתיחה)</span></label>
+  <input type="text" id="title" placeholder="לדוגמה: Lev Shomea Annual Gathering">
+  <div class="row">
+    <div style="flex:2"><label>שורת התאריך בפתיחה <span class="hint">(לא חובה; ריק = התאריך הלועזי. אפשר בעברית, למשל: מוצאי צום עשרה בטבת תשפ"ז)</span></label>
+      <input type="text" id="dateLine"></div>
+    <div><label>מיקום</label><select id="dateMode">
+      <option value="replace">במקום התאריך הלועזי</option><option value="add">מתחת לתאריך הלועזי</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>תאריך האירוע</label><input type="date" id="date"></div>
+    <div><label>אורך הסרטון (שניות)</label><input type="number" id="seconds" min="30" max="900" step="5"></div>
+    <div><label>שפת הכיתוביות</label><select id="lang"></select></div>
+  </div>
+  <label>סגנון</label>
+  <div class="choice">
+    <label><input type="radio" name="style" value="promo"> תקציר תדמיתי<small>קצבי ומוזיקלי: הרבה משתתפים, רגעים חזקים, ציטוטים קצרים</small></label>
+    <label><input type="radio" name="style" value="summary"> סיכום תוכן<small>מבוסס על הדברים שנאמרו, קטעים ארוכים יותר מכל דובר</small></label>
+  </div>
+  <label>מהירות הניתוח <span class="hint">(משפיע רק על אירוע חדש או חומר חדש; האיכות זהה בשתי האפשרויות)</span></label>
+  <div class="choice">
+    <label><input type="radio" name="speed" value="economy" onchange="loadEstimate()"> חסכוני<small>חצי מחיר לניתוח החומר החדש, אבל ממתינים בתור כמה דקות</small></label>
+    <label><input type="radio" name="speed" value="fast" onchange="loadEstimate()"> מהיר<small>בלי המתנה בתור; הניתוח הראשון של אירוע עולה בערך כפול</small></label>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">3</span> על האירוע <span class="hint">(לא חובה, אבל משפר מאוד את הציטוטים והכיתוביות)</span></h2>
+  <textarea id="notes" placeholder="מה היה האירוע, מי השתתף, מי דיבר (שם מלא ותפקיד).
+המסר של הכנס הוא...
+השתמשו בקטע שבו הרב ... אומר ש..."></textarea>
+  <div class="hint">הסוכן בוחר את הציטוטים לפי התוכן. אם כותבים כאן מה המסר של האירוע, או איזה משפט של דובר חשוב להכניס, הוא יבחר לפי זה.</div>
+</section>
+
+<section>
+  <h2><span class="n">4</span> לוגואים</h2>
+  <div class="hint">הלוגו הראשון שמסומן מופיע בפתיחה; כל המסומנים מופיעים בסיום.
+    לוגו חדש: מוסיפים אותו לתיקיית הלוגואים, ולוחצים רענון. הסוכן יהפוך את הרקע שלו לשקוף בעצמו.</div>
+  <div class="logos" id="logos" style="margin-top:10px"></div>
+  <label>מסך הפתיחה <span class="hint">(לא חובה; ריק = הלוגו הראשון לבד במרכז. אפשר כמה פריטים זה לצד זה - לוגו או טקסט)</span></label>
+  <div id="introBox"></div>
+  <div class="row" style="align-items:flex-end">
+    <div><label style="font-weight:400"><input type="checkbox" id="wm"> <b>לוגו קטן בפינה לאורך כל הסרטון</b>
+      <span class="hint">(הלוגו הראשון שמסומן)</span></label></div>
+    <div><label>מיקום</label><select id="wmPos">
+      <option value="top-right">למעלה מימין</option><option value="top-left">למעלה משמאל</option>
+      <option value="bottom-right">למטה מימין</option><option value="bottom-left">למטה משמאל</option></select></div>
+  </div>
+  <div class="btns"><button onclick="openFolder('logos')">📂 תיקיית הלוגואים</button></div>
+</section>
+
+<section>
+  <h2><span class="n">5</span> מוזיקה</h2>
+  <div class="choice">
+    <label><input type="radio" name="music" value="library"> הסוכן בוחר מספריית המוזיקה<small>השיר המתאים ביותר מתיקיית music_library (לכל האירועים)</small></label>
+    <label><input type="radio" name="music" value="ai"> הסוכן יוצר מוזיקה<small>מוזיקה כלית מקורית באורך המדויק של הסרטון</small></label>
+    <label><input type="radio" name="music" value="file"> קובץ מתיקיית המוזיקה<small>מוזיקה שהעליתם לתיקיית המוזיקה של האירוע</small></label>
+  </div>
+  <div id="libBox">
+    <label>סגנון מבוקש <span class="hint">(לא חובה; לדוגמה: "שקט ומרגש")</span></label>
+    <input type="text" id="musicStyleLib">
+    <div class="hint" style="margin-top:6px">כדי להוסיף שירים לספרייה: מעתיקים קובץ לתיקייה music_library. <button type="button" onclick="openFolder('library')">🎵 פתיחת ספריית המוזיקה</button></div>
+  </div>
+  <div id="aiBox">
+    <label>סגנון מבוקש <span class="hint">(לא חובה; לדוגמה: "שקט ומרגש, כינור ופסנתר")</span></label>
+    <input type="text" id="musicStyle">
+    <div class="hint" style="margin-top:6px">אם הסינון חוסם את יצירת המוזיקה, הסוכן יציג קישור לבקשת פתיחה, וימשיך עם קובץ מתיקיית המוזיקה אם יש.</div>
+  </div>
+  <div id="fileBox" style="display:none">
+    <label>קובץ</label><select id="musicFile"></select>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">6</span> חובה לכלול <span class="hint">(לא חובה)</span></h2>
+  <div class="hint">תמונה או סרטון שחייבים להופיע בסרטון. <b>קטע מדברי רב</b> (עם זמן התחלה וסיום) נכנס עם הקול והכתוביות.
+    <b>רב בלי זמנים</b> - הסוכן יבחר ממנו ציטוט. <b>תמונה או צילום של הקהל</b> - ייכנסו בזמן שהדובר מדבר.
+    כל דבר אחר (למשל תמונה של רב) - ייכנס כשוט נפרד עם מוזיקה.</div>
+  <div id="sortBox" class="info" style="display:none"></div>
+  <div id="mustList"></div>
+  <div class="btns">
+    <button onclick="openPicker('photos')">🖼 הוספת תמונה</button>
+    <button onclick="openPicker('raw')">🎬 הוספת סרטון / קטע מסרטון</button>
+  </div>
+</section>
+
+<section>
+  <h2>🧠 כללים קבועים לסוכן <span class="hint">(חלים על כל האירועים)</span></h2>
+  <div class="hint">דברים שהסוכן צריך לזכור תמיד, כשהוא בוחר ציטוטים, תמונות, מוזיקה ומשפטים על המסך.
+    לדוגמה: "לא לבחור תמונות שרואים בהן מצלמות או מיקרופונים", "להעדיף ציטוטים על אהבת תורה".
+    הכללים מכוונים את הבחירות; שינוי טכני (אורכים, אפקטים) צריך פיתוח.</div>
+  <div id="rulesList" style="margin-top:8px"></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="ruleNew" placeholder="כלל חדש..." onkeydown="if(event.key==='Enter')addRule()">
+    <button onclick="addRule()">הוספה</button></div>
+</section>
+
+<div id="revBg" onclick="if(event.target===this)closeRevise()"><div id="revBox"></div></div>
+
+<div id="pickerBg" onclick="if(event.target===this)closePicker()">
+  <div id="picker">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 id="pkTitle" style="margin:0"></h2><button onclick="closePicker()">✕ סגירה</button>
+    </div>
+    <div id="pkBody"></div>
+  </div>
+</div>
+
+<div class="info" id="est" style="display:none;margin-bottom:10px;text-align:center"></div>
+<div class="actions"><button class="primary" id="go" onclick="run()">צור סרטון</button></div>
+
+<section id="review" style="display:none;margin-top:16px;border:2px solid var(--gold)">
+  <h2>✎ בדיקת כתוביות</h2>
+  <div class="hint">צפו בכל ציטוט, ותקנו את התרגום ואת שם הדובר. כל שורה בתיבת הכתוביות היא כתובית אחת שמופיעה על המסך.
+    שורה ריקה = בלי כתוביות לציטוט. בלי שם = לא יופיע שם.</div>
+  <label>כותרת הפתיחה <span class="hint">(הסוכן הציע מתוך המלל החופשי; מופיעה בפתיחת הסרטון מעל התאריך)</span></label>
+  <input type="text" id="revTitle">
+  <label>משפט הסיום <span class="hint">(מופיע מתחת ללוגו בסוף הסרטון; ריק = בלי משפט)</span></label>
+  <input type="text" id="revClosing">
+  <div id="quotes"></div>
+  <div id="cardsBox" style="border-top:1px solid var(--line);padding-top:14px">
+    <h2 style="font-size:16px">משפטים על המסך</h2>
+    <div class="hint">משפטים קצרים שמספרים את סיפור האירוע, נכתבו מתוך המלל החופשי. כל משפט מופיע כ-3 שניות.
+      תיבה ריקה = בלי משפט באותו מקום. עד כ-45 תווים למשפט.</div>
+    <div id="cards"></div>
+  </div>
+  <div class="actions"><button class="primary" onclick="approve()">✔ אישור וצור את הסרטון</button></div>
+</section>
+
+<section id="progress" style="margin-top:16px">
+  <h2 id="pTitle"></h2>
+  <div id="pResult"></div>
+  <div id="log"></div>
+</section>
+
+</main>
+<script>
+let S = null, polling = null;
+const $ = id => document.getElementById(id);
+const BUILD = "__BUILD__";
+const api = (p, body) => fetch(p, body ? {method:"POST", headers:{"Content-Type":"application/json", "X-Build": BUILD}, body:JSON.stringify(body)} : {}).then(r => r.json());
+const radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+const setRadio = (n, v) => { const e = document.querySelector(`input[name=${n}][value="${v}"]`); if (e) e.checked = true; };
+
+async function load(keep) {
+  const cur = keep || $("event").value;
+  S = await api("/api/state");
+  $("newDate").value = S.today;
+  $("lang").innerHTML = Object.entries(S.languages).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  $("event").innerHTML = S.events.length
+    ? S.events.map(e => `<option value="${e.name}">${e.name}  (${e.videos} סרטונים)</option>`).join("")
+    : `<option value="">אין עדיין אירועים - צרו אירוע חדש</option>`;
+  if (cur && S.events.some(e => e.name === cur)) $("event").value = cur;
+  if (S.logos.length) $("hdrLogo").src = "/logo/" + encodeURIComponent(S.logos.find(l => /עגול/.test(l.file))?.file || S.logos[0].file);
+  fillEvent();
+  checkStatus();
+}
+
+function ev() { return S.events.find(e => e.name === $("event").value); }
+
+function fillEvent() {
+  const e = ev();
+  if (!e) { $("evInfo").innerHTML = "בחרו אירוע או צרו חדש."; renderLogos([]); return; }
+  const j = e.job || {};
+  let info = e.videos ? `✔ ${e.videos} סרטונים בתיקייה` : `<span class="warn">אין עדיין סרטונים בתיקיית הסרטונים של האירוע</span>`;
+  if (e.photos) info += ` · ✔ ${e.photos} תמונות (ישולבו בעריכה)`;
+  info += e.analyzed ? " · החומר כבר נותח (ההרצה תהיה מהירה)" : " · החומר עוד לא נותח (בפעם הראשונה זה לוקח זמן)";
+  if (e.outputs.length) info += `<div class="outputs" style="margin-top:6px">סרטונים שנוצרו: ` +
+    e.outputs.map(o => `<span style="white-space:nowrap"><a onclick="openVideo('${o}')">${o}</a>` +
+      (e.editable.includes(o) ? `<button class="mini" onclick="openRevise('${o}')">✎ שינוי</button>` : "") + `</span>`).join(" ") + `</div>`;
+  $("evInfo").innerHTML = info;
+  $("title").value = j.event_title || "";
+  $("dateLine").value = j.date_line || "";
+  $("dateMode").value = j.date_mode === "add" ? "add" : "replace";
+  $("date").value = j.event_date || (/^\d{4}-\d{2}-\d{2}$/.test(e.name) ? e.name : S.today);
+  $("seconds").value = j.target_seconds || 75;
+  $("lang").value = j.subtitle_language || "en";
+  $("notes").value = j.event_notes || ""; growNotes();
+  $("musicStyle").value = j.music_style || "";
+  $("wm").checked = j.watermark !== false;
+  $("wmPos").value = j.watermark_position || "top-right";
+  setRadio("style", j.style || "promo");
+  setRadio("speed", j.speed === "fast" ? "fast" : "economy");
+  setRadio("music", ["file", "ai", "library"].includes(j.music_mode) ? j.music_mode : "library");
+  $("musicFile").innerHTML = e.music.length ? e.music.map(m => `<option>${m}</option>`).join("") : `<option value="">אין קבצים בתיקיית המוזיקה</option>`;
+  if (j.music_file) $("musicFile").value = j.music_file.replace(/^music\//, "");
+  musicBoxes();
+  renderLogos(j.logos || S.logos.map(l => l.file));
+  $("introBox").innerHTML = introControls("fI", j.intro_items || []);
+  const have = f => { const [d, n] = f.split("/"); return (e.files[d] || []).includes(n); };
+  MUST = (j.must_include || []).filter(m => have(m.file)).map(m => ({...m}));
+  renderMust();
+  loadEstimate();
+}
+
+// ---------- כללים קבועים ----------
+let RULES = [];
+async function loadRules() { RULES = (await api("/api/rules")).rules.map(r => r.text); renderRules(); }
+function renderRules() {
+  $("rulesList").innerHTML = RULES.map((t, i) => `<div class="rule"><span>• ${esc(t)}</span>
+    <button class="mini" onclick="RULES.splice(${i},1);saveRules()">🗑 מחיקה</button></div>`).join("")
+    || `<div class="hint">אין עדיין כללים.</div>`;
+}
+async function saveRules() { RULES = (await api("/api/rules", {rules: RULES})).rules.map(r => r.text); renderRules(); }
+function addRule() { const t = $("ruleNew").value.trim(); if (!t) return; RULES.push(t); $("ruleNew").value = ""; saveRules(); }
+
+// ---------- מסך הפתיחה: פריטים זה לצד זה (לוגו / טקסט), מימין לשמאל ----------
+function introControls(pre, items) {
+  items = items || [];
+  const top = items.find(i => i.top) || {};
+  items = items.filter(i => !i.top);
+  const slot = (k, label) => {
+    const it = (k === 3 ? top : items[k]) || {};
+    const val = it.logo ? "logo:" + it.logo : it.text ? "text" : "";
+    return `<div><label>${label}</label>
+      <select id="${pre}S${k}" onchange="$('${pre}T${k}').style.display=this.value==='text'?'':'none'">
+        <option value="">—</option>
+        ${S.logos.map(l => `<option value="logo:${esc(l.file)}" ${val === "logo:" + l.file ? "selected" : ""}>לוגו: ${esc(l.name)}</option>`).join("")}
+        <option value="text" ${val === "text" ? "selected" : ""}>טקסט</option></select>
+      <input type="text" id="${pre}T${k}" value="${esc(it.text || "")}" placeholder="למשל: ועד חיזוק" style="margin-top:4px;${val === "text" ? "" : "display:none"}"></div>`;
+  };
+  return `<div class="row">${slot(3, "מעל כולם, במרכז (לא חובה)")}</div>
+    <div class="row">${slot(0, "מימין")}${slot(1, "באמצע / משמאל")}${slot(2, "משמאל (לא חובה)")}</div>`;
+}
+function readIntro(pre) {
+  const out = [];
+  if (!$(pre + "S0")) return out;
+  for (const k of [3, 0, 1, 2]) {
+    const v = $(pre + "S" + k).value, x = {};
+    if (v.startsWith("logo:")) x.logo = v.slice(5);
+    else if (v === "text" && $(pre + "T" + k).value.trim()) x.text = $(pre + "T" + k).value.trim();
+    else continue;
+    if (k === 3) x.top = true;
+    out.push(x);
+  }
+  return out;
+}
+function setIntro(pre, items) {
+  const top = items.find(i => i.top) || {}, row = items.filter(i => !i.top);
+  for (let k = 0; k < 4; k++) {
+    const it = (k === 3 ? top : row[k]) || {};
+    $(pre + "S" + k).value = it.logo ? "logo:" + it.logo : it.text ? "text" : "";
+    $(pre + "T" + k).value = it.text || "";
+    $(pre + "T" + k).style.display = it.text ? "" : "none";
+  }
+}
+
+// ---------- שינוי בסרטון קיים ----------
+let RV = null;
+const POS = {"top-right": "למעלה מימין", "top-left": "למעלה משמאל", "bottom-right": "למטה מימין", "bottom-left": "למטה משמאל"};
+const OPNAME = {caption: "תיקון כתוביות", speaker: "שם דובר", card: "משפט על המסך", remove_shot: "הוצאת שוט",
+  add_shot: "שוט נפרד לפני הסיום (מוזיקה בלבד)", remember: "לזכור לסרטונים הבאים"};
+
+async function openRevise(name) {
+  const r = await api(`/api/version?event=${encodeURIComponent($("event").value)}&name=${encodeURIComponent(name)}`);
+  if (!r.ok) return alert(r.error);
+  const d = r.desc;
+  RV = {name, d, extra: [], logoOrder: null};
+  const cur = d.logos.filter(f => S.logos.some(l => l.file === f));
+  const logoOrder = [...cur, ...S.logos.map(l => l.file).filter(f => !cur.includes(f))];
+  $("revBox").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">✎ שינוי בסרטון</h2><button onclick="closeRevise()">✕ סגירה</button></div>
+    <div class="hint">${esc(name)} · הסרטון המקורי נשאר; נוצרת גרסה מתוקנת לידו, עם אותם שוטים בדיוק.</div>
+    <label>מה לשנות? <span class="hint">(במילים שלכם)</span></label>
+    <textarea id="rvText" placeholder="לדוגמה: תחליף את הכתוביות לעברית ותוריד את התמונה בציטוט השני. ותזכור להבא לא לבחור תמונות שרואים בהן מצלמות."></textarea>
+    <div class="btns"><button onclick="understand()">🔍 הבן את הבקשה</button>
+      <span class="hint" style="align-self:center">הסוכן מסביר מה הבין, וממלא את הבחירות למטה. שום דבר לא מתבצע עד שלוחצים "צור גרסה מתוקנת".</span></div>
+    <div id="rvUnd"></div>
+
+    <h3>או בחרו כאן</h3>
+    <label>לוגואים <span class="hint">(הראשון בפתיחה; כולם בסיום ובפינה)</span></label>
+    <div class="logos" id="rvLogos">${logoOrder.map(f => { const l = S.logos.find(x => x.file === f);
+      return `<label class="logo"><input type="checkbox" value="${esc(f)}" ${cur.includes(f) ? "checked" : ""}>
+        <img src="/logo/${encodeURIComponent(f)}">${esc(l.name)}</label>`; }).join("")}</div>
+    <div class="row" style="align-items:flex-end">
+      <div><label style="font-weight:400"><input type="checkbox" id="rvWm" ${d.watermark ? "checked" : ""}> <b>לוגו בפינה לאורך הסרטון</b></label></div>
+      <div><label>מיקום</label><select id="rvPos">${Object.entries(POS).map(([k, v]) =>
+        `<option value="${k}" ${k === d.watermark_position ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div><label>שפת הכתוביות</label><select id="rvLang" onchange="rvEst()">${Object.entries(S.languages).map(([k, v]) =>
+        `<option value="${k}" ${k === d.language ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    </div>
+    <label>מסך הפתיחה <span class="hint">(ריק = הלוגו הראשון לבד במרכז; אפשר כמה פריטים זה לצד זה, לוגו או טקסט)</span></label>
+    ${introControls("rvI", d.intro_items)}
+    <label>כותרת הפתיחה</label><input type="text" id="rvTitle" value="${esc(d.title)}">
+    <div class="row">
+      <div style="flex:2"><label>שורת התאריך בפתיחה <span class="hint">(ריק = ${esc(d.auto_date)}; אפשר בעברית, למשל תאריך עברי)</span></label>
+        <input type="text" id="rvDate" value="${esc(d.date_line)}"></div>
+      <div><label>מיקום</label><select id="rvDateMode">
+        <option value="replace" ${d.date_mode !== "add" ? "selected" : ""}>במקום התאריך הלועזי</option>
+        <option value="add" ${d.date_mode === "add" ? "selected" : ""}>מתחת לתאריך הלועזי</option></select></div>
+    </div>
+    <label>משפט הסיום</label><input type="text" id="rvClosing" value="${esc(d.closing)}">
+    <label>מוזיקה</label><select id="rvMusic"><option value="">ללא שינוי (${esc(d.music || "בלי מוזיקה")})</option>
+      ${r.music.map(m => `<option value="${esc(m)}">${m.startsWith("library/") ? "מהספרייה: " : "מתיקיית האירוע: "}${esc(m.split("/")[1])}</option>`).join("")}</select>
+    <label>ציטוטים ותמונות בתוכם <span class="hint">(סמנו מה להוציא; במקום תמונה שמוציאים רואים את הדובר)</span></label>
+    ${d.quotes.map(q => `<div class="rq"><label style="font-weight:400;margin:0"><input type="checkbox" id="rvQ${q.n}" onchange="rvEst()">
+        להוציא את <b>ציטוט ${q.n}</b></label> ${q.speaker ? "· " + esc(q.speaker) : ""}
+        <div class="hint">${esc((q.captions.length ? q.captions.join(" ") : q.text).slice(0, 160))}</div>
+        ${q.covers.length ? `<div class="covers">${q.covers.map(c => `<label>
+          <img src="${thumb(c.src + "/" + c.clip, c.src === "raw" ? c.start + 1 : 0)}" loading="lazy">
+          ${c.user_must_include ? "<b>⭐ בחרתם</b><br>" : ""}
+          <input type="checkbox" id="rvC${q.n}_${c.n}" onchange="rvEst()"> להוציא<br>
+          <input type="checkbox" id="rvE${q.n}_${c.n}" onchange="rvEst()"> להעביר לסוף</label>`).join("")}</div>` : ""}</div>`).join("")}
+    <label style="font-weight:400;margin-top:14px"><input type="checkbox" id="rvReview">
+      לפתוח את הכתוביות, שמות הדוברים והמשפטים על המסך לעריכה לפני היצירה <span class="hint">(בלי עלות)</span></label>
+    <div class="info" id="rvEst"></div>
+    <div class="actions"><button class="primary" onclick="reviseRun()">צור גרסה מתוקנת</button></div>`;
+  $("revBg").style.display = "block";
+  rvEst();
+}
+function closeRevise() { $("revBg").style.display = "none"; RV = null; }
+
+function rvEst() {
+  if (!RV) return;
+  const lang = $("rvLang").value;
+  const removes = [...document.querySelectorAll("#revBox [id^=rvQ]:checked")].length;
+  let t = lang !== RV.d.language && lang !== "none"
+    ? `💰 כ-0.1–0.3 ₪ (תרגום של כל הטקסטים בקריאה אחת), ואחר כך בדיקה שלכם · ⏱ כ-3–6 דקות`
+    : `💰 0 ₪ - בלי Claude בכלל, רק עריכת וידאו · ⏱ כ-2–5 דקות`;
+  if (removes) t += `<div class="hint">הוצאת ציטוט מקצרת את הסרטון באורך הציטוט.</div>`;
+  $("rvEst").innerHTML = t;
+}
+
+async function understand() {
+  const text = $("rvText").value.trim(); if (!text) return;
+  $("rvUnd").innerHTML = `<div class="und"><span class="spinner"></span> הסוכן קורא את הבקשה...</div>`;
+  const r = await api("/api/revise/understand", {event: $("event").value, name: RV.name, text});
+  if (!r.ok) { $("rvUnd").innerHTML = `<div class="und err">${esc(r.error)}</div>`; return; }
+  RV.extra = [];
+  for (const op of r.ops) {
+    if (op.op === "logos") {
+      const want = op.logos.filter(f => S.logos.some(l => l.file === f));
+      RV.logoOrder = want;
+      document.querySelectorAll("#rvLogos input").forEach(i => i.checked = want.includes(i.value));
+    } else if (op.op === "watermark") {
+      if ("on" in op) $("rvWm").checked = !!op.on;
+      if (POS[op.position]) $("rvPos").value = op.position;
+    } else if (op.op === "language" && S.languages[op.code]) $("rvLang").value = op.code;
+    else if (op.op === "title") $("rvTitle").value = op.text || "";
+    else if (op.op === "closing") $("rvClosing").value = op.text || "";
+    else if (op.op === "date") { $("rvDate").value = op.text || ""; $("rvDateMode").value = op.mode === "add" ? "add" : "replace"; }
+    else if (op.op === "intro") setIntro("rvI", op.items || []);
+    else if (op.op === "music" && [...$("rvMusic").options].some(o => o.value === op.file)) $("rvMusic").value = op.file;
+    else if (op.op === "remove_quote" && $("rvQ" + op.quote)) $("rvQ" + op.quote).checked = true;
+    else if (op.op === "remove_cover" && $(`rvC${op.quote}_${op.cover}`)) $(`rvC${op.quote}_${op.cover}`).checked = true;
+    else if (OPNAME[op.op]) RV.extra.push(op);
+  }
+  let html = `<div class="und"><b>הבנתי:</b><ul style="margin:6px 0">${r.understood_he.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  if (r.cannot_he) html += `<div class="warn">${esc(r.cannot_he)}</div>`;
+  if (RV.extra.length) html += `<div style="margin-top:6px"><b>שינויים נוספים שיבוצעו:</b>` + RV.extra.map((op, i) => `
+      <div><label style="font-weight:400;margin:2px 0"><input type="checkbox" id="rvX${i}" checked>
+      ${OPNAME[op.op]}${op.op === "remember" ? `: <input type="text" id="rvXt${i}" value="${esc(op.text)}" style="width:70%">`
+        : ": " + esc(op.text || (op.captions || []).join(" / ") || op.name || op.file || (op.index != null ? "שוט " + op.index : ""))}</label></div>`).join("") + `</div>`;
+  html += `<div class="hint" style="margin-top:6px">הבחירות למטה עודכנו לפי הבקשה - אפשר לבדוק ולשנות. (עלות ההבנה: ${r.ils} ₪)</div></div>`;
+  $("rvUnd").innerHTML = html;
+  rvEst();
+}
+
+async function reviseRun() {
+  const d = RV.d, ops = [];
+  const checked = [...document.querySelectorAll("#rvLogos input:checked")].map(i => i.value);
+  const logos = RV.logoOrder && RV.logoOrder.every(f => checked.includes(f)) && checked.every(f => RV.logoOrder.includes(f))
+    ? RV.logoOrder : [...d.logos.filter(f => checked.includes(f)), ...checked.filter(f => !d.logos.includes(f))];
+  if (!logos.length) return alert("צריך לבחור לפחות לוגו אחד");
+  if (JSON.stringify(logos) !== JSON.stringify(d.logos)) ops.push({op: "logos", logos});
+  if ($("rvWm").checked !== d.watermark || $("rvPos").value !== d.watermark_position)
+    ops.push({op: "watermark", on: $("rvWm").checked, position: $("rvPos").value});
+  if ($("rvTitle").value.trim() !== (d.title || "")) ops.push({op: "title", text: $("rvTitle").value});
+  if ($("rvClosing").value.trim() !== (d.closing || "")) ops.push({op: "closing", text: $("rvClosing").value});
+  const intro = readIntro("rvI");
+  if (JSON.stringify(intro) !== JSON.stringify(d.intro_items || [])) ops.push({op: "intro", items: intro});
+  if ($("rvDate").value.trim() !== (d.date_line || "") || ($("rvDate").value.trim() && $("rvDateMode").value !== d.date_mode))
+    ops.push({op: "date", text: $("rvDate").value, mode: $("rvDateMode").value});
+  if ($("rvLang").value !== d.language) ops.push({op: "language", code: $("rvLang").value});  // אחרי הכותרת: התרגום מתרגם גם אותה
+  if ($("rvMusic").value) ops.push({op: "music", file: $("rvMusic").value});
+  d.quotes.forEach(q => {
+    if ($("rvQ" + q.n).checked) ops.push({op: "remove_quote", quote: q.n});
+    q.covers.forEach(c => {
+      const end = $(`rvE${q.n}_${c.n}`).checked;
+      if ($(`rvC${q.n}_${c.n}`).checked || end) ops.push({op: "remove_cover", quote: q.n, cover: c.n});
+      if (end) ops.push(c.src === "photos" ? {op: "add_shot", file: `photos/${c.clip}`}
+                                           : {op: "add_shot", file: `raw/${c.clip}`, start: c.start, end: c.start + 4});
+    });
+  });
+  RV.extra.forEach((op, i) => { if ($("rvX" + i) && $("rvX" + i).checked)
+    ops.push(op.op === "remember" ? {op: "remember", text: $("rvXt" + i).value} : op); });
+  const review = $("rvReview").checked;
+  if (!ops.length && !review) return alert("לא נבחר שום שינוי");
+  const r = await api("/api/revise", {event: $("event").value, name: RV.name, ops, review});
+  if (!r.ok) return alert(r.error);
+  if (ops.some(o => o.op === "remember")) loadRules();
+  closeRevise();
+  checkStatus();
+}
+
+// ---------- חובה לכלול ----------
+let MUST = [], PK = null;
+const isVideo = f => f.startsWith("raw/");
+const thumb = (f, t) => `/thumb?event=${encodeURIComponent($("event").value)}&f=${encodeURIComponent(f)}${t ? "&t=" + t : ""}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(s) { if (s == null || s === "") return ""; s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function parseT(v) {  // "1:23" / "83" / "1:02:03" -> שניות
+  v = (v || "").trim(); if (!v) return null;
+  if (!/^\d+(:\d{1,2}){0,2}(\.\d+)?$/.test(v)) return NaN;
+  return v.split(":").reduce((a, x) => a * 60 + parseFloat(x), 0);
+}
+
+function renderMust() {
+  const e = ev();
+  const box = $("sortBox");
+  if (e && e.unsorted) {
+    box.style.display = "block";
+    box.innerHTML = `יש באירוע חומר שעוד לא מוין (קבצי ZIP או תיקיות). כדי לבחור ממנו, צריך למיין אותו קודם.
+      <button onclick="sortNow()">מיון החומר עכשיו</button>`;
+  } else box.style.display = "none";
+  $("mustList").innerHTML = MUST.map((m, i) => {
+    const name = esc(m.file.split("/")[1]);
+    const times = isVideo(m.file) ? `<span>מ- <input class="tm" value="${fmt(m.start)}" placeholder="0:00" onchange="setT(${i},'start',this)">
+        עד <input class="tm" value="${fmt(m.end)}" placeholder="סוף" onchange="setT(${i},'end',this)"></span>
+        <button onclick="openVideoPicker('${encodeURIComponent(m.file)}', ${i})">▶ צפייה ובחירת זמנים</button>` : "";
+    return `<div class="must"><img src="${thumb(m.file, isVideo(m.file) && m.start ? m.start + 1 : 0)}" loading="lazy">
+      <div class="nm">${isVideo(m.file) ? "🎬" : "🖼"} ${name}
+        ${isVideo(m.file) && m.start == null && m.end == null ? '<div class="hint">בלי זמנים: הסוכן יבחר את הרגע</div>' : ""}</div>
+      ${times}<button onclick="MUST.splice(${i},1);renderMust()">🗑 הסרה</button></div>`;
+  }).join("") || `<div class="hint" style="margin-top:8px">לא נבחר חומר. הסוכן יבחר הכול לבד.</div>`;
+}
+
+function setT(i, key, inp) {
+  const v = parseT(inp.value);
+  if (Number.isNaN(v)) { alert("כתבו זמן כמו 1:25 (דקות:שניות)"); inp.value = fmt(MUST[i][key]); return; }
+  MUST[i][key] = v;
+  renderMust();
+}
+
+async function sortNow() {
+  $("sortBox").innerHTML = `<span class="spinner"></span> ממיין את החומר... (קבצים גדולים לוקחים כמה דקות)`;
+  const r = await api("/api/sort", {event: $("event").value});
+  if (!r.ok) { alert(r.error); }
+  await load($("event").value);
+}
+
+function openPicker(folder) {
+  const e = ev(); if (!e) return alert("בחרו אירוע קודם");
+  const files = e.files[folder] || [];
+  $("pkTitle").textContent = folder === "photos" ? "בחירת תמונה" : "בחירת סרטון";
+  const chosen = new Set(MUST.map(m => m.file));
+  $("pkBody").innerHTML = files.length ? `<div class="hint">${folder === "photos" ? "לחיצה על תמונה מוסיפה אותה." :
+      "לחיצה על סרטון פותחת אותו לצפייה ולבחירת הקטע."}</div><div class="grid">` +
+    files.map(n => { const f = `${folder}/${n}`;
+      return `<div class="${chosen.has(f) ? "sel" : ""}" onclick="pick('${encodeURIComponent(f)}')">
+        <img src="${thumb(f)}" loading="lazy">${esc(n)}</div>`; }).join("") + `</div>`
+    : `<div class="hint" style="margin-top:12px">אין קבצים בתיקייה הזו.</div>`;
+  $("pickerBg").style.display = "block";
+}
+function closePicker() { const v = $("pkVideo"); if (v) v.pause(); $("pickerBg").style.display = "none"; PK = null; }
+
+function pick(fEnc) {
+  const f = decodeURIComponent(fEnc);
+  if (!isVideo(f)) {
+    if (!MUST.some(m => m.file === f)) MUST.push({file: f, start: null, end: null});
+    renderMust(); closePicker(); return;
+  }
+  openVideoPicker(fEnc, -1);
+}
+
+function openVideoPicker(fEnc, idx) {
+  const f = decodeURIComponent(fEnc);
+  const cur = idx >= 0 ? MUST[idx] : {file: f, start: null, end: null};
+  PK = {idx, file: f, start: cur.start, end: cur.end};
+  $("pkTitle").textContent = "🎬 " + f.split("/")[1];
+  $("pkBody").innerHTML = `<video id="pkVideo" controls preload="metadata"
+      src="/media?event=${encodeURIComponent($("event").value)}&f=${encodeURIComponent(f)}"></video>
+    <div class="btns" style="align-items:center">
+      <button onclick="mark('start')">⏵ ההתחלה כאן</button><b id="pkS"></b>
+      <button onclick="mark('end')">⏹ הסוף כאן</button><b id="pkE"></b>
+      <button onclick="PK.start=null;PK.end=null;showPK()">ניקוי הזמנים</button>
+    </div>
+    <div class="hint">בקטע של דברי רב - סמנו התחלה וסוף של משפט שלם (עד 40 שניות). בצילום של הקהל אפשר גם בלי זמנים - הסוכן יבחר את הרגע הטוב.</div>
+    <div class="actions"><button class="primary" onclick="savePK()">✔ ${idx >= 0 ? "עדכון" : "הוספה"}</button></div>`;
+  $("pickerBg").style.display = "block";
+  const v = $("pkVideo");
+  v.addEventListener("loadedmetadata", () => { if (PK && PK.start) v.currentTime = PK.start; }, {once: true});
+  showPK();
+}
+function showPK() { $("pkS").textContent = PK.start != null ? fmt(PK.start) : "-"; $("pkE").textContent = PK.end != null ? fmt(PK.end) : "-"; }
+function mark(k) { PK[k] = Math.round($("pkVideo").currentTime * 10) / 10; showPK(); }
+function savePK() {
+  if (PK.start != null && PK.end != null && PK.end <= PK.start) return alert("הסוף צריך להיות אחרי ההתחלה");
+  const item = {file: PK.file, start: PK.start, end: PK.end};
+  if (PK.idx >= 0) MUST[PK.idx] = item; else MUST.push(item);
+  closePicker(); renderMust();
+}
+
+async function loadEstimate() {
+  const box = $("est"), e = ev();
+  if (!e) { box.style.display = "none"; return; }
+  const speed = radio("speed") || "economy";
+  box.style.display = "block";
+  box.innerHTML = `<span class="hint">מחשב הערכה של זמן ועלות...</span>`;
+  const r = await api(`/api/estimate?event=${encodeURIComponent(e.name)}&speed=${speed}`);
+  if (e.name !== $("event").value || speed !== (radio("speed") || "economy")) return;  // הבחירה השתנתה בינתיים
+  if (!r.ok) { box.style.display = "none"; return; }
+  const ils = (a, b) => a === b ? `${a} ₪` : `${a}–${b} ₪`;
+  let html = `<b>הערכה:</b> ⏱ ${r.min_low}–${r.min_high} דקות עבודה של הסוכן · 💰 ${ils(r.ils_low, r.ils_high)} ($${r.usd_low}–${r.usd_high})`;
+  html += `<div class="hint" style="margin-top:4px">`;
+  html += r.new_material ? `כולל ניתוח של חומר חדש (${r.new_desc}) - קורה רק פעם אחת לכל חומר.`
+                         : `כל החומר כבר נותח, ולכן ההרצה זולה ומהירה יותר.`;
+  if (r.fast_saves_min) html += ` במצב "מהיר" זה יהיה קצר בכ-${r.fast_saves_min} דקות.`;
+  html += ` לא כולל את הזמן שלכם בבדיקת הכתוביות.${r.from_history ? "" : " (ההערכה תשתפר אחרי כמה הרצות.)"}</div>`;
+  box.innerHTML = html;
+}
+
+function renderLogos(selected) {
+  const order = [...selected.filter(f => S.logos.some(l => l.file === f)), ...S.logos.map(l => l.file).filter(f => !selected.includes(f))];
+  $("logos").innerHTML = order.map(f => {
+    const l = S.logos.find(x => x.file === f);
+    return `<label class="logo"><input type="checkbox" value="${f}" ${selected.includes(f) ? "checked" : ""}>
+      <img src="/logo/${encodeURIComponent(f)}">${l.name}${l.review ? ' <span class="warn">(כדאי לבדוק את השקיפות)</span>' : ""}</label>`;
+  }).join("") || `<div class="hint">אין עדיין לוגואים בספרייה.</div>`;
+}
+
+function musicBoxes() {
+  $("aiBox").style.display = radio("music") === "ai" ? "" : "none";
+  $("fileBox").style.display = radio("music") === "file" ? "" : "none";
+}
+
+function growNotes() {  // התיבה גדלה עם הטקסט - אין הגבלה על אורך המלל
+  const t = $("notes"); t.style.height = "auto"; t.style.height = Math.max(220, t.scrollHeight + 4) + "px";
+}
+
+async function newEvent() {
+  const r = await api("/api/new_event", {date: $("newDate").value});
+  if (!r.ok) return alert(r.error);
+  alert("נפתחה תיקיית האירוע. העתיקו אליה את כל החומר מהאירוע - סרטונים, תמונות והקלטות, גם בתוך תיקיות או כקובץ ZIP שהורד מהדרייב. הסוכן ימיין הכול לבד. אחר כך לחצו 'רענון'.");
+  load($("newDate").value);
+}
+
+function openFolder(what) { api("/api/open", {what, event: $("event").value}); }
+function openVideo(file, event) { api("/api/open", {what: "video", event: event || $("event").value, file}); }
+
+async function run() {
+  const data = {
+    event: $("event").value, event_title: $("title").value, event_date: $("date").value,
+    target_seconds: $("seconds").value, subtitle_language: $("lang").value, style: radio("style"),
+    event_notes: $("notes").value, logos: [...document.querySelectorAll("#logos input:checked")].map(i => i.value),
+    music_mode: radio("music"), music_file: $("musicFile").value, music_style: radio("music") === "library" ? $("musicStyleLib").value : $("musicStyle").value,
+    watermark: $("wm").checked, watermark_position: $("wmPos").value, speed: radio("speed"),
+    must_include: MUST, date_line: $("dateLine").value, date_mode: $("dateMode").value, intro_items: readIntro("fI"),
+  };
+  const r = await api("/api/run", data);
+  if (!r.ok) return alert(r.error);
+  checkStatus();
+}
+
+async function checkStatus() {
+  const st = await api("/api/status");
+  const p = $("progress");
+  if (!st.running && !st.result && !st.error && !st.review) { p.style.display = "none"; $("go").disabled = false; return; }
+  p.style.display = "block";
+  $("go").disabled = st.running;
+  const log = $("log"), atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  log.innerHTML = st.log.map(esc).join("\n").replace(/(https:\/\/netfree\.link\/\S+)/g,
+    '<a href="$1" target="_blank" style="color:#ffd479">לחצו כאן לבקשת פתיחה מנטפרי</a>');
+  if (atBottom) log.scrollTop = log.scrollHeight;
+  if (!st.running && st.review) {
+    $("pTitle").innerHTML = `<span class="done">הכתוביות מחכות לבדיקה שלכם ⬆</span>`;
+    $("pResult").innerHTML = "";
+    showReview(st.review, st.event);
+    return;
+  }
+  $("review").style.display = "none"; reviewShown = null;
+  if (st.running) {
+    $("pTitle").innerHTML = `<span class="spinner"></span> הסוכן עובד על הסרטון של ${st.event}...`;
+    $("pResult").innerHTML = `<div class="hint">אפשר להמשיך לעבוד במחשב. לא לסגור את החלון השחור.</div>`;
+    clearTimeout(polling); polling = setTimeout(checkStatus, 2000);
+  } else if (st.result) {
+    const f = st.result.split(/[\\/]/).pop();
+    $("pTitle").innerHTML = `<span class="done">✔ הסרטון מוכן</span>`;
+    const sm = st.summary, est = sm && sm.estimate;
+    const actual = sm ? `<div class="info"><b>בפועל:</b> ⏱ ${sm.work_min} דקות עבודה של הסוכן · 💰 ${sm.ils} ₪ ($${sm.usd})` +
+      (est && est.min_low != null ? `<div class="hint" style="margin-top:4px">ההערכה הייתה ${est.min_low}–${est.min_high} דקות ו-${est.ils_low}–${est.ils_high} ₪.` +
+        (sm.wait_min ? ` בנוסף ${sm.wait_min} דקות שהסוכן חיכה לבדיקת הכתוביות.` : "") + `</div>` : "") + `</div>` : "";
+    $("pResult").innerHTML = actual + `<div class="btns"><button onclick="openVideo('${f}','${st.event}')">▶ פתיחת הסרטון</button>
+      <button onclick="openFolder('output')">📂 תיקיית הסרטונים שנוצרו</button>
+      <button onclick="$('event').value='${st.event}';fillEvent();openRevise('${f}')">✎ שינוי בסרטון הזה</button></div>`;
+    if (polling) { polling = null; load(); }
+  } else {
+    $("pTitle").innerHTML = `<span class="err">✖ משהו השתבש</span>`;
+    $("pResult").innerHTML = `<div class="err" style="font-weight:400;white-space:pre-wrap">${st.error}</div>`;
+    polling = null;
+  }
+}
+
+let reviewShown = null;
+const CONF = {high: "תרגום בטוח", medium: "כדאי לבדוק", low: "חובה לבדוק"};
+function showReview(r, event) {
+  const box = $("review");
+  box.style.display = "block";
+  if (reviewShown === r.key) return;  // לא מוחקים תיקונים שכבר הוקלדו
+  reviewShown = r.key;
+  const dir = r.direction;
+  const esc = s => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const people = r.people || [];
+  window.pickPerson = (k, i) => {
+    if (i === "") return;
+    $("qn" + k).value = people[i].name;
+    $("qt" + k).value = people[i].title;
+  };
+  $("quotes").innerHTML = r.quotes.map((q, k) => `
+    <div class="quote">
+      <video src="/preview/${encodeURIComponent(event)}/${q.preview}" controls preload="metadata"></video>
+      <div class="fields">
+        <div><b>ציטוט ${k + 1}</b> &nbsp;<span class="badge ${q.confidence}">${CONF[q.confidence] || q.confidence}</span></div>
+        ${q.note_he ? `<div class="hint" style="margin-top:4px">${esc(q.note_he)}</div>` : ""}
+        ${q.speaker_confirmed
+          ? `<div class="hint" style="margin-top:4px">👤 השם אושר בעבר לדובר הזה</div>`
+          : `<div class="hint" style="margin-top:4px;color:#a35200">👤 <b>צפו בסרטון ובדקו שהשם מתאים לדובר שרואים.</b> הסוכן מנחש לפי סדר הדיבור והמלל החופשי, לא לפי הפנים${q.speaker_reason_he ? ": " + esc(q.speaker_reason_he) : ""}</div>`}
+        <div class="heard">Heard (automatic): ${esc(q.transcript) || "—"}</div>
+        ${people.length ? `<label>מי הדובר?</label>
+        <select onchange="pickPerson(${k}, this.value)">
+          <option value="">— בחירה מהרשימה —</option>
+          ${people.map((p, i) => `<option value="${i}" ${p.name === q.speaker_name ? "selected" : ""}>${esc(p.name)}${p.title ? " — " + esc(p.title) : ""}</option>`).join("")}
+        </select>` : ""}
+        <div class="row">
+          <div><label>שם הדובר</label><input type="text" id="qn${k}" dir="${dir}" value="${esc(q.speaker_name)}"></div>
+          <div><label>תפקיד / תואר</label><input type="text" id="qt${k}" dir="${dir}" value="${esc(q.speaker_title)}"></div>
+        </div>
+        <label>כתוביות <span class="hint">(שורה = כתובית; עד כ-42 תווים בשורה)</span></label>
+        <textarea id="qc${k}" dir="${dir}">${esc(q.captions.map(c => c.text).join("\n"))}</textarea>
+      </div>
+    </div>`).join("");
+  $("revTitle").value = r.title || "";
+  $("revTitle").dir = dir;
+  $("revClosing").value = r.closing || "";
+  $("revClosing").dir = dir;
+  const cs = r.cards || [];
+  $("cardsBox").style.display = cs.length ? "" : "none";
+  $("cards").innerHTML = cs.map((c, k) => `
+    <label>${k + 1}. ${esc(c.desc_he)} <span class="hint">(שנייה ${Math.round(c.start)})</span></label>
+    <input type="text" id="cd${k}" dir="${dir}" value="${esc(c.text)}">`).join("");
+  box.scrollIntoView({behavior: "smooth"});
+}
+
+async function approve() {
+  const n = document.querySelectorAll("#quotes .quote").length;
+  const quotes = [...Array(n).keys()].map(k => ({speaker_name: $("qn" + k).value, speaker_title: $("qt" + k).value, captions: $("qc" + k).value}));
+  const cards = [...document.querySelectorAll("#cards input")].map(i => i.value);
+  const r = await api("/api/approve", {quotes, cards, title: $("revTitle").value, closing: $("revClosing").value});
+  if (!r.ok) return alert(r.error);
+  $("review").style.display = "none"; reviewShown = null;
+  checkStatus();
+}
+
+$("event").onchange = fillEvent;
+$("notes").addEventListener("input", growNotes);
+document.querySelectorAll("input[name=music]").forEach(i => i.onchange = musicBoxes);
+load();
+loadRules();
+</script>
+</body>
+</html>

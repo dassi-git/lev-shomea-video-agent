@@ -1,0 +1,19 @@
+# מפתחות
+.env
+
+# אירועים: חומרי גלם, סרטוני ניסיון וקבצי עבודה
+events/
+music/
+
+# מוזיקה (מורידים מ-incompetech.com; הקרדיטים שמורים ב-library.json)
+music_library/*.mp3
+music_library/*.wav
+
+# סביבת פייתון וקבצים זמניים
+.venv/
+__pycache__/
+*.pyc
+
+# נתונים אישיים של המשתמש
+agent/rules.json
+agent/run_history.json

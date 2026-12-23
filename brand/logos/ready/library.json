@@ -1,0 +1,50 @@
+{
+  "fda49a28b5d3da4e28acc891d27477248a54ffde6a42d2d45b5a673e34eb2962": {
+    "file": "לוגו - לב שומע.png",
+    "light_variant": "לוגו - לב שומע.light.png",
+    "source": "לוגו - לב שומע.pdf",
+    "method": "vector-render",
+    "size": [
+      2653,
+      416
+    ],
+    "needs_review": false,
+    "colors": [
+      {
+        "hex": "#013931",
+        "share": 1.0
+      }
+    ],
+    "added": "2026-12-23T13:01:19"
+  },
+  "07ed21ca1b5b423db11b250a192b06c856c8229c1ff288c26e80a1462689295b": {
+    "file": "לוגו לב שומע עגול.png",
+    "light_variant": null,
+    "source": "לוגו לב שומע עגול.pdf",
+    "method": "vector-render",
+    "size": [
+      1824,
+      1823
+    ],
+    "needs_review": false,
+    "colors": [
+      {
+        "hex": "#ebd7b1",
+        "share": 0.623
+      },
+      {
+        "hex": "#054f43",
+        "share": 0.298
+      },
+      {
+        "hex": "#b6a268",
+        "share": 0.055
+      },
+      {
+        "hex": "#5f7c5b",
+        "share": 0.023
+      }
+    ],
+    "added": "2026-12-23T13:01:20"
+  }
+}
