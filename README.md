@@ -10,10 +10,9 @@ in a Hebrew web form, and gets a promo or summary video with titles, quotes, sub
 https://github.com/user-attachments/assets/b73ce8e7-3774-42c1-a853-8451f0af5095
 
 
-A real event video made by the agent (raw footage in, finished video out).
-**[▶ Watch the video](https://github.com/dassi-git/lev-shomea-video-agent/raw/main/docs/demo.mp4)** (60 seconds), or click the frames:
+A real event video made by the agent, from raw footage to the finished video. Frames from it:
 
-[![Frames from a video made by the agent](docs/frames.jpg)](https://github.com/dassi-git/lev-shomea-video-agent/raw/main/docs/demo.mp4)
+![Frames from a video made by the agent](docs/frames.jpg)
 
 ## What it does
 

@@ -18,6 +18,5 @@ __pycache__/
 agent/rules.json
 agent/run_history.json
 
-# סרטונים לא עולים לגיט, חוץ מסרטון ההדגמה
+# סרטונים לא עולים לגיט (סרטון ההדגמה הועלה דרך האתר)
 *.mp4
-!docs/demo.mp4
