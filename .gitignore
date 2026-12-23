@@ -18,5 +18,6 @@ __pycache__/
 agent/rules.json
 agent/run_history.json
 
-# סרטון ההדגמה עולה ל-README דרך האתר, לא דרך גיט
+# סרטונים לא עולים לגיט, חוץ מסרטון ההדגמה
 *.mp4
+!docs/demo.mp4
